@@ -39,7 +39,7 @@ Open http://localhost:8000.
 Google Sites is the parent page/embedding layer; it does not host a multi-file JavaScript application as a native executable project. The app must be deployed to a static host first.
 
 ## Data and privacy
-The current version has no server, analytics, account system or remote database. Calculations run in the browser. The current release does not persist user scenarios; add explicit local storage or a secure backend only if required. Do not enter sensitive personal or bank credentials.
+The application has no server, analytics, account system or remote database. Calculations run in the browser. Each tool can save its own inputs in browser local storage or export/restore a versioned JSON file. A fresh browser load starts with blank inputs; saved browser sessions are restored only when the user explicitly selects Save session / restores from a file. Do not enter sensitive personal or bank credentials.
 
 ## Tests
 Run `npm test`. The built-in test suite covers the EMI reference, zero-interest amortisation, standard payoff, OD interest reduction, monthly deposit events and tranche buffer behaviour.
@@ -49,3 +49,4 @@ Run `npm test`. The built-in test suite covers the EMI reference, zero-interest 
 
 This release is a functional front-end prototype with separate calculation modules, input validation, CSV export, print-to-PDF, hash-based navigation and six automated engine tests. It does not yet include saved scenarios, login, server-side storage, custom ROI reset schedules, CLP/disbursement tranches, lender-specific BOI/SBI profiles, prepayment charges, or bank-statement reconciliation. Do not interpret the example output as a BOI quotation or a guaranteed repayment schedule.
 # loan-intelligence-hub
+\n\n## Session files\nEach tool saves independently. JSON exports use `<tool_name>_<timestamp>.json` and contain a tool identifier, schema version, save timestamp and that tool's input values. CSV exports are available for the three schedule tools; the comparator intentionally shows summary metrics only. PDF export uses the device/browser print dialog.\n
