@@ -103,6 +103,7 @@ export function runSelfTests() {
   const tests=[];
   const test=(name,fn)=>{try{fn();tests.push({name,ok:true});}catch(e){tests.push({name,ok:false,error:e.message});}};
   test('EMI formula reference',()=>{const v=emiFor(13500000,8.5,324);if(Math.abs(v-106436.84)>0.02)throw Error(`Expected ~106436.84, got ${v}`);});
+  test('Comparison applies one EMI to all three strategies',()=>{const c=compareStrategies({principal:500000,annualRatePct:8,tenureMonths:60,startDate:'2028-01-01',emi:12000,initialOd:0,monthlyDeposit:0,minBuffer:0,trancheSize:10000,emiDay:5,depositDay:1});if(c.standard.emi!==12000||c.od.emi!==12000||c.tranche.emi!==12000)throw Error('Strategies do not share the same EMI');});
   test('Zero-interest amortisation',()=>{const r=standardLoan({principal:120000,annualRatePct:0,tenureMonths:12,startDate:'2028-01-01'});if(r.months!==12||Math.abs(r.totalInterest)>0.001)throw Error('Unexpected zero-rate result');});
   test('Standard schedule pays off',()=>{const r=standardLoan({principal:1000000,annualRatePct:8,tenureMonths:120,startDate:'2028-01-01'});if(r.remaining>0.01||r.months>120)throw Error('Schedule failed to amortise');});
   test('First EMI occurs in start month and start-date OD deposit is credited',()=>{const r=odLoan({principal:300000,annualRatePct:0,tenureMonths:36,startDate:'2028-01-01',initialOd:0,monthlyDeposit:1000,emi:10000,depositDay:1,emiDay:5,trancheEnabled:false});if(r.rows[0]?.date!=='2028-01-05'||r.rows[0]?.odDeposit!==1000)throw Error('Expected Jan 1 deposit and Jan 5 first EMI');});
