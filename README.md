@@ -42,12 +42,12 @@ Google Sites is the parent page/embedding layer; it does not host a multi-file J
 The application has no server, analytics, account system or remote database. Calculations run in the browser. Each tool can save its own inputs in browser local storage or export/restore a versioned JSON file. A fresh browser load starts with blank inputs; saved browser sessions are restored only when the user explicitly selects Save session / restores from a file. Do not enter sensitive personal or bank credentials.
 
 ## Tests
-Run `npm test`. The built-in test suite covers the EMI reference, zero-interest amortisation, standard payoff, OD interest reduction, monthly deposit events and tranche buffer behaviour.
+Run `npm test`. The built-in test suite covers the EMI reference, zero-interest amortisation, standard payoff, shared comparator EMI, start-month EMI and start-date OD deposits, OD interest reduction, monthly deposit ledger reconciliation and tranche buffer behaviour.
 
 
 ## Current release scope
 
-This release is a functional front-end prototype with separate calculation modules, input validation, CSV export, print-to-PDF, hash-based navigation and seven automated engine tests. It does not yet include saved scenarios, login, server-side storage, custom ROI reset schedules, CLP/disbursement tranches, lender-specific BOI/SBI profiles, prepayment charges, or bank-statement reconciliation. Do not interpret the example output as a BOI quotation or a guaranteed repayment schedule.
+This release is a functional front-end prototype with separate calculation modules, input validation, CSV export, print-to-PDF, hash-based navigation and eight automated engine tests. It does not yet include login, server-side storage, custom ROI reset schedules, CLP/disbursement tranches, lender-specific BOI/SBI profiles, prepayment charges, or bank-statement reconciliation. Do not interpret the example output as a BOI quotation or a guaranteed repayment schedule.
 # loan-intelligence-hub
 
 
