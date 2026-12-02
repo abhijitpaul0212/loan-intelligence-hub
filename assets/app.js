@@ -3,7 +3,7 @@ import {standardLoan,odLoan,tranchePlan,compareStrategies,runSelfTests} from './
 const $=s=>document.querySelector(s), money=n=>'₹'+Math.round(n||0).toLocaleString('en-IN'), pct=n=>`${Number(n).toFixed(2)}%`;
 const STORAGE_PREFIX='loan-intelligence-hub:';
 const TOOL_KEYS=['standard','od','prepayment','compare'];
-const blank=()=>({principal:'',annualRatePct:'',tenureMonths:'',startDate:'',emi:'',initialOd:'',monthlyDeposit:'',minBuffer:'',trancheSize:'',emiDay:'5',depositDay:'1',dayCount:'actual'});
+const blank=()=>({principal:'',annualRatePct:'',tenureMonths:'',startDate:'',emi:'',initialOd:'',monthlyDeposit:'',minBuffer:'',trancheSize:'',emiDay:'',depositDay:'',dayCount:'actual'});
 const states=Object.fromEntries(TOOL_KEYS.map(k=>[k,blank()]));
 let currentResult=null, currentRoute='home';
 const content=$('#pageContent');
@@ -58,7 +58,7 @@ function bind(route){
 function timestamp(){return new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');}
 function downloadBlob(data,type,name){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function showMessage(msg){let el=$('#statusMessage');if(!el){el=document.createElement('p');el.id='statusMessage';el.className='status-message';$('.persistence')?.after(el);}el.textContent=msg;}
-function exportCompareCsv(){const d=window.currentComparison;if(!d)return;const c=d.comparison,rows=[['Strategy','Payoff date','Tenure months','Interest paid','Interest saved','Total flat cost'],...[[ 'Standard',c.standard],['OD-linked',c.od],['OD + tranche',c.tranche]].map(([name,r])=>[name,r.payoffDate,r.months,r.totalInterest,c.standard.totalInterest-r.totalInterest,d.principal+r.totalInterest])];const csv=rows.map(row=>row.map(v=>String(v??'').includes(',')?'\"'+String(v).replaceAll('\"','\"\"')+'\"':v).join(',')).join('\\r\\n');downloadBlob('\\ufeff'+csv,'text/csv;charset=utf-8;','loan-strategy-comparison_'+timestamp()+'.csv');}
+function exportCompareCsv(){const d=window.currentComparison;if(!d)return;const c=d.comparison,rows=[['Strategy','Payoff date','Tenure months','Interest paid','Interest saved','Total flat cost'],...[[ 'Standard',c.standard],['OD-linked',c.od],['OD + tranche',c.tranche]].map(([name,r])=>[name,r.payoffDate,r.months,r.totalInterest,c.standard.totalInterest-r.totalInterest,d.principal+r.totalInterest])];const csv=rows.map(row=>row.map(v=>String(v??'').includes(',')?'\"'+String(v).replaceAll('\"','\"\"')+'\"':v).join(',')).join('\r\n');downloadBlob('\ufeff'+csv,'text/csv;charset=utf-8;','loan-strategy-comparison_'+timestamp()+'.csv');}
 function exportCsv(){if(!currentResult?.rows?.length)return;const cols=['month','date','opening','emi','interest','principal','odDeposit','sweep','closing','odClosing'];const csv=[cols.join(','),...currentResult.rows.map(r=>cols.map(k=>{const v=r[k]??0;return typeof v==='string'&&v.includes(',')?'\"'+v+'\"':v;}).join(','))].join('\r\n');downloadBlob('\ufeff'+csv,'text/csv;charset=utf-8;','loan-repayment-ledger_'+timestamp()+'.csv');}
 window.addEventListener('hashchange',render);
 $('#resetAll').addEventListener('click',()=>{states[currentRoute]=blank();if(currentRoute==='home')TOOL_KEYS.forEach(k=>states[k]=blank());render();});
