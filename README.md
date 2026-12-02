@@ -47,6 +47,6 @@ Run `npm test`. The built-in test suite covers the EMI reference, zero-interest 
 
 ## Current release scope
 
-This release is a functional front-end prototype with separate calculation modules, input validation, CSV export, print-to-PDF, hash-based navigation and six automated engine tests. It does not yet include saved scenarios, login, server-side storage, custom ROI reset schedules, CLP/disbursement tranches, lender-specific BOI/SBI profiles, prepayment charges, or bank-statement reconciliation. Do not interpret the example output as a BOI quotation or a guaranteed repayment schedule.
+This release is a functional front-end prototype with separate calculation modules, input validation, CSV export, print-to-PDF, hash-based navigation and seven automated engine tests. It does not yet include saved scenarios, login, server-side storage, custom ROI reset schedules, CLP/disbursement tranches, lender-specific BOI/SBI profiles, prepayment charges, or bank-statement reconciliation. Do not interpret the example output as a BOI quotation or a guaranteed repayment schedule.
 # loan-intelligence-hub
 \n\n## Session files\nEach tool saves independently. JSON exports use `<tool_name>_<timestamp>.json` and contain a tool identifier, schema version, save timestamp and that tool's input values. CSV exports are available for the three schedule tools; the comparator intentionally shows summary metrics only. PDF export uses the device/browser print dialog.\n
