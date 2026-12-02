@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10243a">
+  <meta name="description" content="Loan Intelligence Hub — transparent loan, OD and prepayment planning tools.">
+  <title>Loan Intelligence Hub</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Loan Intelligence Hub home"><span class="brand-mark">LI</span><span>Loan Intelligence <b>Hub</b></span></a>
+    <nav class="topnav" aria-label="Main navigation"><a href="#home">Home</a><a href="#standard">Standard loan</a><a href="#od">OD simulator</a><a href="#prepayment">Prepayment</a><a href="#compare">Compare</a></nav>
+    <button id="resetAll" class="button button-quiet" type="button" title="Restore sample inputs">Reset sample</button>
+  </header>
+  <main id="app" class="container" tabindex="-1">
+    <section class="hero" id="homeHero">
+      <div><p class="eyebrow">PERSONAL FINANCE WORKBENCH</p><h1>Make every repayment decision measurable.</h1><p class="hero-copy">Explore standard amortisation, OD-linked interest offsets and disciplined prepayment strategies — with transparent assumptions and downloadable ledgers.</p></div>
+      <div class="hero-stat"><span class="hero-stat-label">Your workspace</span><strong>4 tools</strong><span class="muted">One shared set of loan assumptions</span></div>
+    </section>
+    <div id="pageContent"></div>
+    <footer class="footer"><span>Loan Intelligence Hub</span><span>Planning estimates only · Verify lender-specific rules before acting</span></footer>
+  </main>
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>
