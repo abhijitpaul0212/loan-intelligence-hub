@@ -93,9 +93,10 @@ export function odLoan(p) {
 }
 export function tranchePlan(p) { return odLoan({...p,trancheEnabled:true}); }
 export function compareStrategies(p) {
-  const standard=standardLoan({...p,emi:0});
-  const od=odLoan({...p,trancheEnabled:false,fullPayoff:false});
-  const tranche=tranchePlan({...p,fullPayoff:false});
+  const commonEmi=p.emi>0?p.emi:emiFor(p.principal,p.annualRatePct,p.tenureMonths);
+  const standard=standardLoan({...p,emi:commonEmi});
+  const od=odLoan({...p,emi:commonEmi,trancheEnabled:false,fullPayoff:false});
+  const tranche=tranchePlan({...p,emi:commonEmi,fullPayoff:false});
   return {standard,od,tranche,interestSavedOD:standard.totalInterest-od.totalInterest,interestSavedTranche:standard.totalInterest-tranche.totalInterest,monthsSavedOD:standard.months-od.months,monthsSavedTranche:standard.months-tranche.months};
 }
 export function runSelfTests() {
