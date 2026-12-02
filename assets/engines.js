@@ -45,14 +45,14 @@ export function odLoan(p) {
   const deposit=p.monthlyDeposit||0, initialOd=p.initialOd||0, buffer=p.minBuffer||0, tranche=p.trancheSize||0;
   const emiDay=Math.min(28,Math.max(1,Number(p.emiDay||5))), depositDay=Math.min(28,Math.max(1,Number(p.depositDay||1)));
   const interestBasis=p.dayCount==='actual365'?'365':'actual';
-  const rows=[]; let principal=p.principal, od=initialOd, accrued=0, totalInterest=0, totalSwept=0, month=0, day=new Date(start), lastPayment=start;
+  const rows=[]; let principal=p.principal, od=initialOd, accrued=0, totalInterest=0, totalSwept=0, month=0, day=new Date(start), lastPayment=start, pendingDeposit=0;
   let nextEmi=addMonths(start,1,emiDay), nextDeposit=addMonths(start,0,depositDay);
   let depositsTotal=0, guard=0, payoffDate=null;
   while (principal>0.005 && guard<365*100) {
     guard++;
     const iso=dateISO(day);
     let depositToday=0;
-    if (iso===dateISO(nextDeposit)) { depositToday=deposit; od+=deposit; depositsTotal+=deposit; nextDeposit=addMonths(nextDeposit,1,depositDay); }
+    if (iso===dateISO(nextDeposit)) { depositToday=deposit; od+=deposit; depositsTotal+=deposit; pendingDeposit+=depositToday; nextDeposit=addMonths(nextDeposit,1,depositDay); }
     const eligible=Math.min(principal,Math.max(0,od));
     const rate=p.annualRatePct/100;
     const denom=interestBasis==='365'?365:daysInYear(day);
@@ -78,7 +78,8 @@ export function odLoan(p) {
         const extra=Math.min(principal,od-buffer);
         if (extra>0) { principal-=extra; od-=extra; sweep+=extra; totalSwept+=extra; }
       }
-      rows.push({month,date:iso,opening:principal+principalPaid+sweep,emi:emiToday,interest:interestPosted,principal:principalPaid,sweep,odDeposit:depositToday,closing:principal,odClosing:od});
+      rows.push({month,date:iso,opening:principal+principalPaid+sweep,emi:emiToday,interest:interestPosted,principal:principalPaid,sweep,odDeposit:pendingDeposit,closing:principal,odClosing:od});
+      pendingDeposit=0;
       lastPayment=day; nextEmi=addMonths(nextEmi,1,emiDay);
       if (principal<=0.005) payoffDate=iso;
     }
@@ -102,7 +103,7 @@ export function runSelfTests() {
   test('Zero-interest amortisation',()=>{const r=standardLoan({principal:120000,annualRatePct:0,tenureMonths:12,startDate:'2028-01-01'});if(r.months!==12||Math.abs(r.totalInterest)>0.001)throw Error('Unexpected zero-rate result');});
   test('Standard schedule pays off',()=>{const r=standardLoan({principal:1000000,annualRatePct:8,tenureMonths:120,startDate:'2028-01-01'});if(r.remaining>0.01||r.months>120)throw Error('Schedule failed to amortise');});
   test('Daily OD offset reduces interest',()=>{const base=odLoan({principal:1000000,annualRatePct:8,tenureMonths:120,startDate:'2028-01-01',initialOd:0,monthlyDeposit:0,emi:12132,trancheEnabled:false});const off=odLoan({principal:1000000,annualRatePct:8,tenureMonths:120,startDate:'2028-01-01',initialOd:200000,monthlyDeposit:0,emi:12132,trancheEnabled:false});if(!(off.totalInterest<base.totalInterest))throw Error('OD did not reduce interest');});
-  test('Monthly deposit ledger totals',()=>{const r=odLoan({principal:300000,annualRatePct:0,tenureMonths:36,startDate:'2028-01-01',initialOd:0,monthlyDeposit:1000,emi:10000,depositDay:1,emiDay:5,trancheEnabled:false});if(r.depositsTotal<11000)throw Error('Expected at least 11 monthly deposits');});
+  test('Monthly deposit ledger totals',()=>{const r=odLoan({principal:300000,annualRatePct:0,tenureMonths:36,startDate:'2028-01-01',initialOd:0,monthlyDeposit:1000,emi:10000,depositDay:1,emiDay:5,trancheEnabled:false});const ledgerDeposits=r.rows.reduce((sum,row)=>sum+row.odDeposit,0);if(r.depositsTotal<11000)throw Error('Expected at least 11 monthly deposits');if(Math.abs(ledgerDeposits-r.depositsTotal)>0.001)throw Error(`Ledger deposits (${ledgerDeposits}) do not match credited deposits (${r.depositsTotal})`);if(r.rows[0]?.odDeposit!==2000)throw Error(`Expected both start-date and pre-first-EMI deposits in first row; got ${r.rows[0]?.odDeposit}`);});
   test('Tranche sweeps respect buffer',()=>{const r=tranchePlan({principal:1000000,annualRatePct:0,tenureMonths:120,startDate:'2028-01-01',initialOd:500000,monthlyDeposit:100000,emi:10000,minBuffer:100000,trancheSize:100000,depositDay:1,emiDay:5});if(r.rows.some(x=>x.odClosing<0))throw Error('OD went negative');if(r.totalSwept<=0)throw Error('No tranche swept');});
   return tests;
 }
